@@ -754,6 +754,24 @@ ALL RIGHTS RESERVED
 \@appendixfalse
 \newif\if@oneappendix
 \@oneappendixfalse
+
+% Prints "APPENDIX" or "APPENDICES" once, above the first appendix chapter
+% heading, on the same page. No ToC entry is added here.
+\newif\if@appendixtitlepending
+\@appendixtitlependingfalse
+\def\@appendixdividertitle{%
+  \if@appendixtitlepending
+    \global\@appendixtitlependingfalse
+    \begingroup
+      \parskip=0pt
+      \null\vspace*{0\p@}%
+      {\centering\normalfont\normalsize
+        \MakeUppercase{\if@oneappendix\appendixtocname\else\appendicestocname\fi}%
+      \par}%
+    \endgroup
+    \vskip 30\p@
+  \fi}
+
 \renewcommand\appendix[1][2]{%
     \def\@chapapp{\appendixname}
     \renewcommand\thechapter{\Alph{chapter}}
@@ -777,8 +795,8 @@ ALL RIGHTS RESERVED
           {0pt}             % sep
           {}           % before-code
     \fi
-    % Set flag to true
     \@appendixtrue
+    \@appendixtitlependingtrue
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -816,18 +834,9 @@ ALL RIGHTS RESERVED
                       \addcontentsline{toc}{chapter}{\MakeUppercase{#1}}%
                     \fi
                     \chaptermark{#1}%
-                    \if@appendix
-                      \if@oneappendix
-                        \@makechapterhead{APPENDIX. #1}
-                        \@afterheading
-                      \else
-                        \@makechapterhead{#2}%
-                        \@afterheading
-                      \fi
-                    \else
-                      \@makechapterhead{#2}%
-                      \@afterheading
-                    \fi
+                    \@appendixdividertitle
+                    \@makechapterhead{#2}%
+                    \@afterheading
                    }
 
 
